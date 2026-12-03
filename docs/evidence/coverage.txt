@@ -1,0 +1,152 @@
+
+Version
+=======
+> solidity-coverage: v0.8.17
+
+Instrumenting for coverage...
+=============================
+
+> AuthorityRegistry.sol
+> base\AccessBase.sol
+> base\AuthorityScoped.sol
+> FlightLog.sol
+> LicenceManager.sol
+> TrainingRegistry.sol
+
+Coverage skipped for:
+=====================
+
+> baseline\BaselineFlightLog.sol
+> interfaces\IAuthorityRegistry.sol
+> interfaces\IFlightLog.sol
+> interfaces\ITrainingRegistry.sol
+
+Compilation:
+============
+
+Generating typings for: 16 artifacts in dir: typechain-types for target: ethers-v6
+Successfully generated 52 typings!
+Compiled 16 Solidity files successfully (evm target: paris).
+
+Network Info
+============
+> HardhatEVM: v2.30.0
+> network:    hardhat
+
+
+
+  Attack scenarios
+    ✔ 1. Ghost flight: student and instructor log a flight that never happened (447ms)
+    ✔ 2. Double claim: two students claim the same aircraft at the same time (55ms)
+    ✔ 3. Corrupt instructor: revocation puts licences and foreign validations under review (451ms)
+    ✔ 4. Rogue oracle: an attacker or a lazy oracle cannot approve flights (54ms)
+    ✔ 5. Corrupt regulator: cannot issue a licence for missing hours or lower rules below ICAO (99ms)
+    ✔ 6. Authority overreach: country B cannot act on country A's people (112ms)
+    ✔ 7. Unbounded-loop DoS: a student can be linked to at most 10 instructors (1421ms)
+    ✔ 8. Emergency pause stops licence issuance as well (269ms)
+
+  AuthorityRegistry
+    founding authorities
+      ✔ stores the founding authorities and their rules
+      ✔ rejects founding authorities after genesis is sealed
+      ✔ only the deployer can add founding authorities
+      ✔ after sealing, the deployer has no say in membership
+    rule validation
+      ✔ accepts exactly the ICAO 40h floor and rejects 1 minute less
+      ✔ rejects self-contradicting rules
+      ✔ an authority cannot change another authority's rules
+    consortium vote to add an authority
+      ✔ needs a strict majority: 1 of 2 is not enough, 2 of 2 executes (48ms)
+      ✔ rejects double votes, outsiders and votes after the deadline
+      ✔ rejects proposals for a wallet that already runs an authority
+    consortium vote to suspend a rogue authority
+      ✔ suspends B with votes from A and C; B then loses all powers (72ms)
+      ✔ an authority cannot propose suspending itself
+    admin key rotation
+      ✔ moves the authority to a new wallet
+
+  FlightLog
+    normal flow
+      ✔ log -> sign -> verified, and the running totals update (115ms)
+      ✔ solo and night flags go to the right totals (60ms)
+      ✔ an instructor can sign several flights in one transaction (130ms)
+    input checks and boundaries
+      ✔ duration: 1 and 720 minutes are fine, 0 and 721 are rejected (95ms)
+      ✔ rejects unknown flags, empty airports and fake cross-country flights (49ms)
+      ✔ rejects a flight that has not landed yet
+      ✔ must be logged within 3 days of landing (exactly 3 days is still fine) (45ms)
+      ✔ rejects strangers and aircraft from another school
+      ✔ rejects a deactivated aircraft
+    time-slot protection
+      ✔ allows back-to-back flights on the same aircraft (times rounded to 10-minute slots) (55ms)
+      ✔ one student cannot be in two aircraft at once (65ms)
+      ✔ handles a flight that crosses midnight (UTC) (73ms)
+    signing
+      ✔ only an active instructor of the same school can sign (72ms)
+      ✔ cannot sign twice, or after the 7-day window (101ms)
+    oracle
+      ✔ only the oracle can submit results (52ms)
+      ✔ requires evidence and a signed flight (59ms)
+      ✔ NoData on an untracked aircraft counts as Attested, not verified (63ms)
+      ✔ a mismatch does not count (55ms)
+      ✔ if the oracle is silent for 14 days the student can fall back to Attested (70ms)
+    disputes
+      ✔ student disputes a mismatch; the home authority accepts it (101ms)
+      ✔ disputes close 30 days after departure (85ms)
+    closing dead flights
+      ✔ an unsigned flight can be closed after 7 days, which frees the aircraft slot (71ms)
+    emergency pause
+      ✔ pausing the AuthorityRegistry stops logging everywhere (42ms)
+
+  LicenceManager
+    issuing a licence
+      ✔ the same logbook meets Authority A's 40h rules but not Authority B's 45h rules (277ms)
+      ✔ the home authority issues the licence once the rules are met (300ms)
+      ✔ a foreign authority cannot issue a licence to another country's student (271ms)
+      ✔ ADS-B share: exactly 60% verified passes, 1 minute less fails (681ms)
+      ✔ reports the first missing requirement (solo hours) (238ms)
+    licence status changes
+      ✔ only the home authority can suspend; transitions are checked (287ms)
+      ✔ if the consortium suspends the issuing authority, its licences show AuthoritySuspended (270ms)
+    cross-border validation
+      ✔ the foreign authority can only approve when the logbook meets ITS rules (652ms)
+      ✔ lazy validity: suspending the home licence flags every foreign validation at no extra cost (116ms)
+      ✔ rejects invalid requests and decisions (54ms)
+      ✔ a rejected pilot may ask again; an approval can be withdrawn (121ms)
+
+  TrainingRegistry
+    ✔ stores schools, aircraft and people
+    ✔ revoking an instructor records the status change
+    authority scope (one country cannot touch another's records)
+      ✔ authority B cannot register a school under authority A
+      ✔ authority B cannot register or revoke instructors of A's school
+      ✔ a school cannot register instructors itself (separation of duties)
+    one wallet, one role
+      ✔ an instructor cannot also be registered as a student
+      ✔ an authority admin cannot become a student
+    aircraft
+      ✔ rejects a duplicate or empty ICAO24 address
+      ✔ only the owning school can deactivate its aircraft
+    school status
+      ✔ a deactivated school cannot register students
+      ✔ outsiders cannot register students
+
+
+  66 passing (8s)
+
+------------------------|----------|----------|----------|----------|----------------|
+File                    |  % Stmts | % Branch |  % Funcs |  % Lines |Uncovered Lines |
+------------------------|----------|----------|----------|----------|----------------|
+ contracts\             |    96.98 |    74.39 |     96.2 |    98.38 |                |
+  AuthorityRegistry.sol |    97.06 |    66.22 |       95 |    97.98 |        209,210 |
+  FlightLog.sol         |      100 |    84.55 |      100 |      100 |                |
+  LicenceManager.sol    |    93.98 |    72.92 |      100 |    97.56 |        170,188 |
+  TrainingRegistry.sol  |    95.24 |    66.67 |    89.47 |    96.43 |        159,175 |
+ contracts\base\        |      100 |    71.43 |      100 |      100 |                |
+  AccessBase.sol        |      100 |       75 |      100 |      100 |                |
+  AuthorityScoped.sol   |      100 |    66.67 |      100 |      100 |                |
+------------------------|----------|----------|----------|----------|----------------|
+All files               |    97.09 |    74.27 |    96.59 |    98.45 |                |
+------------------------|----------|----------|----------|----------|----------------|
+
+> Istanbul reports written to ./coverage/ and ./coverage.json

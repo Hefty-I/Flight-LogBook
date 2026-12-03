@@ -1,0 +1,22 @@
+✔ canonical JSON does not depend on key order (3.0026ms)
+✔ bigints are written as strings (0.2473ms)
+✔ the stored file hashes to the on-chain value (local fallback) (5.4372ms)
+✔ uses the IPFS CID when Pinata accepts the upload (7.8554ms)
+✔ matches a flight whose times are within tolerance and airports agree (1.5301ms)
+✔ ghost flight: no ADS-B trace for an equipped aircraft is a MISMATCH (0.1895ms)
+✔ no ADS-B equipment and no data gives NO_DATA (instructor attestation only) (0.1676ms)
+✔ an untracked aircraft that WAS seen is still checked, and can match (0.1618ms)
+✔ inflated duration (logged 3h, flew 1.5h) is a MISMATCH (0.4448ms)
+✔ tolerance boundary: exactly 30 minutes off still matches, 31 does not (0.2015ms)
+✔ wrong airport is a MISMATCH; an unknown (null) airport is not (0.295ms)
+✔ picks the right flight when the aircraft flew several times that day (0.1814ms)
+✔ fixture client returns only flights overlapping the requested window (2.2779ms)
+✔ live client treats HTTP 404 as 'no flights' and uses a bearer token (29.407ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.6264

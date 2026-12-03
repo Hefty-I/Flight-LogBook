@@ -1,0 +1,101 @@
+
+
+  Attack scenarios
+    ✔ 1. Ghost flight: student and instructor log a flight that never happened (1654ms)
+    ✔ 2. Double claim: two students claim the same aircraft at the same time
+    ✔ 3. Corrupt instructor: revocation puts licences and foreign validations under review (92ms)
+    ✔ 4. Rogue oracle: an attacker or a lazy oracle cannot approve flights
+    ✔ 5. Corrupt regulator: cannot issue a licence for missing hours or lower rules below ICAO
+    ✔ 6. Authority overreach: country B cannot act on country A's people
+    ✔ 7. Unbounded-loop DoS: a student can be linked to at most 10 instructors (414ms)
+    ✔ 8. Emergency pause stops licence issuance as well (38ms)
+
+  AuthorityRegistry
+    founding authorities
+      ✔ stores the founding authorities and their rules
+      ✔ rejects founding authorities after genesis is sealed
+      ✔ only the deployer can add founding authorities
+      ✔ after sealing, the deployer has no say in membership
+    rule validation
+      ✔ accepts exactly the ICAO 40h floor and rejects 1 minute less
+      ✔ rejects self-contradicting rules
+      ✔ an authority cannot change another authority's rules
+    consortium vote to add an authority
+      ✔ needs a strict majority: 1 of 2 is not enough, 2 of 2 executes
+      ✔ rejects double votes, outsiders and votes after the deadline
+      ✔ rejects proposals for a wallet that already runs an authority
+    consortium vote to suspend a rogue authority
+      ✔ suspends B with votes from A and C; B then loses all powers
+      ✔ an authority cannot propose suspending itself
+    admin key rotation
+      ✔ moves the authority to a new wallet
+
+  FlightLog
+    normal flow
+      ✔ log -> sign -> verified, and the running totals update (57ms)
+      ✔ solo and night flags go to the right totals
+      ✔ an instructor can sign several flights in one transaction
+    input checks and boundaries
+      ✔ duration: 1 and 720 minutes are fine, 0 and 721 are rejected
+      ✔ rejects unknown flags, empty airports and fake cross-country flights
+      ✔ rejects a flight that has not landed yet
+      ✔ must be logged within 3 days of landing (exactly 3 days is still fine)
+      ✔ rejects strangers and aircraft from another school
+      ✔ rejects a deactivated aircraft
+    time-slot protection
+      ✔ allows back-to-back flights on the same aircraft (times rounded to 10-minute slots)
+      ✔ one student cannot be in two aircraft at once
+      ✔ handles a flight that crosses midnight (UTC)
+    signing
+      ✔ only an active instructor of the same school can sign
+      ✔ cannot sign twice, or after the 7-day window
+    oracle
+      ✔ only the oracle can submit results
+      ✔ requires evidence and a signed flight
+      ✔ NoData on an untracked aircraft counts as Attested, not verified
+      ✔ a mismatch does not count
+      ✔ if the oracle is silent for 14 days the student can fall back to Attested
+    disputes
+      ✔ student disputes a mismatch; the home authority accepts it (40ms)
+      ✔ disputes close 30 days after departure
+    closing dead flights
+      ✔ an unsigned flight can be closed after 7 days, which frees the aircraft slot
+    emergency pause
+      ✔ pausing the AuthorityRegistry stops logging everywhere
+
+  LicenceManager
+    issuing a licence
+      ✔ the same logbook meets Authority A's 40h rules but not Authority B's 45h rules (40ms)
+      ✔ the home authority issues the licence once the rules are met (74ms)
+      ✔ a foreign authority cannot issue a licence to another country's student (41ms)
+      ✔ ADS-B share: exactly 60% verified passes, 1 minute less fails (81ms)
+      ✔ reports the first missing requirement (solo hours)
+    licence status changes
+      ✔ only the home authority can suspend; transitions are checked (57ms)
+      ✔ if the consortium suspends the issuing authority, its licences show AuthoritySuspended (39ms)
+    cross-border validation
+      ✔ the foreign authority can only approve when the logbook meets ITS rules (153ms)
+      ✔ lazy validity: suspending the home licence flags every foreign validation at no extra cost
+      ✔ rejects invalid requests and decisions
+      ✔ a rejected pilot may ask again; an approval can be withdrawn
+
+  TrainingRegistry
+    ✔ stores schools, aircraft and people
+    ✔ revoking an instructor records the status change
+    authority scope (one country cannot touch another's records)
+      ✔ authority B cannot register a school under authority A
+      ✔ authority B cannot register or revoke instructors of A's school
+      ✔ a school cannot register instructors itself (separation of duties)
+    one wallet, one role
+      ✔ an instructor cannot also be registered as a student
+      ✔ an authority admin cannot become a student
+    aircraft
+      ✔ rejects a duplicate or empty ICAO24 address
+      ✔ only the owning school can deactivate its aircraft
+    school status
+      ✔ a deactivated school cannot register students
+      ✔ outsiders cannot register students
+
+
+  66 passing (4s)
+
