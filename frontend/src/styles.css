@@ -132,24 +132,31 @@ a {
   margin: 0 auto;
   padding: 1.5rem 2rem 7rem;
 }
+/* Cards wrap like a flexible grid; the cards in each row stretch to fill it, so a row with
+   two cards never leaves an empty cell. The 1px gaps show the background as divider lines. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
+}
+.grid > * {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 .card {
   background: var(--bg);
   padding: 1.5rem;
 }
-.card.wide {
-  grid-column: 1 / -1;
+.grid > .card.wide,
+.grid > .hero,
+.grid > .wide-notice {
+  flex-basis: 100%;
 }
 
 /* ── Hero ── */
 .hero {
-  grid-column: 1 / -1;
   position: relative;
   padding: 4.5rem 2rem 3rem;
   background:
@@ -551,7 +558,6 @@ td.wrap {
   flex-wrap: wrap;
 }
 .wide-notice {
-  grid-column: 1 / -1;
   margin: 0;
 }
 input[type="checkbox"] {
