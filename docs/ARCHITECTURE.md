@@ -96,19 +96,21 @@ tested and explained by one team member.
 **Assets:** honest flight hours, valid licences, trust in validations, oracle results, privacy, availability.
 **Actors:** students, instructors, schools, authorities, the oracle operator, outside attackers, verifiers (read-only).
 
-| # | Threat | Control | Test |
-|---|---|---|---|
-| T1 | Ghost flight (student + instructor collude) | ADS-B cross-check; `NO_DATA` forbidden for tracked aircraft | `Attack scenarios 1` |
-| T2 | Two students claim the same aircraft/time | 10-minute slot bitmap per aircraft and per student | `Attack scenarios 2`, `time-slot protection` |
-| T3 | Corrupt instructor's hours keep counting | Revocation → `UnderReview` until the authority re-checks (lazy, no loops) | `Attack scenarios 3` |
-| T4 | Fake oracle results | `ORACLE_ROLE`, evidence required, disputes | `Attack scenarios 4`, `oracle` tests |
-| T5 | Regulator issues licences without hours / lowers rules | Eligibility enforced in `issueLicence`; ICAO floor in rules | `Attack scenarios 5`, `rule validation` |
-| T6 | One country acts on another's people | `AuthorityScoped` checks per authority id | `Attack scenarios 6`, `authority scope` |
-| T7 | Unbounded loop makes licence checks fail (DoS) | Max 10 instructors per student | `Attack scenarios 7` |
-| T8 | Fake claims block real flights forever (griefing) | `closeFlight` frees slots of dead claims | `Attack scenarios 1`, `closing dead flights` |
-| T9 | Self-signing | One wallet = one role; instructors registered by the authority only | `one wallet, one role`, `separation of duties` |
-| T10 | Emergency (bug found, key stolen) | System-wide pause via `PAUSER_ROLE` | `emergency pause`, `Attack scenarios 8` |
-| T11 | Oracle transaction collisions | `NonceManager` in the oracle (found in testing) | end-to-end run |
+| # | Threat | Control | Why it is needed | Test |
+|---|---|---|---|---|
+| T1 | Ghost flight (student + instructor collude) | ADS-B cross-check; `NO_DATA` forbidden for tracked aircraft | Both sides gain from a fake flight, so a co-signature alone proves nothing. ADS-B is an independent witness neither controls; banning `NO_DATA` stops a lazy or bribed oracle from skipping the check | `Attack scenarios 1` |
+| T2 | Two students claim the same aircraft/time | 10-minute slot bitmap per aircraft and per student | An aircraft flies one flight at a time; without the check a school could sell the same hour twice. The bitmap keeps the check cheap enough for every flight | `Attack scenarios 2`, `time-slot protection` |
+| T3 | Corrupt instructor's hours keep counting | Revocation → `UnderReview` until the authority re-checks (lazy, no loops) | Hours signed by a caught instructor are suspect, but licences built on them would stay valid. Computed on read because a loop over all pilots could run out of gas | `Attack scenarios 3` |
+| T4 | Fake oracle results | `ORACLE_ROLE`, evidence required, disputes | The oracle is the only bridge to outside data and the most attractive target. The role blocks outsiders, the hash makes results auditable, disputes fix honest mistakes | `Attack scenarios 4`, `oracle` tests |
+| T5 | Regulator issues licences without hours / lowers rules | Eligibility enforced in `issueLicence`; ICAO floor in rules | The regulator itself can be corrupt (Pakistan). A website-only check can be bypassed by calling the contract; the floor stops "legalising" low hours by lowering rules | `Attack scenarios 5`, `rule validation` |
+| T6 | One country acts on another's people | `AuthorityScoped` checks per authority id | All authorities share the same contracts, so a rogue authority could otherwise act on another country's pilots | `Attack scenarios 6`, `authority scope` |
+| T7 | Unbounded loop makes licence checks fail (DoS) | Max 10 instructors per student | Licence checks loop over a student's instructors; an unlimited list could exceed the block gas limit and block the licence forever | `Attack scenarios 7` |
+| T8 | Fake claims block real flights forever (griefing) | `closeFlight` frees slots of dead claims | An unsigned or rejected claim would otherwise hold its aircraft's time slots forever | `Attack scenarios 1`, `closing dead flights` |
+| T9 | Self-signing | One wallet = one role; instructors registered by the authority only | If a student could also be an instructor, or a school could create instructors, the co-signature would mean nothing | `one wallet, one role`, `separation of duties` |
+| T10 | Emergency (bug found, key stolen) | System-wide pause via `PAUSER_ROLE` | Deployed contracts cannot be patched in place; a pause limits damage while a fix is prepared | `emergency pause`, `Attack scenarios 8` |
+| T11 | Oracle transaction collisions | `NonceManager` in the oracle (found in testing) | Two results sent at once reused the same nonce and one was dropped, leaving a flight unverified | end-to-end run |
+
+Saved test output and the coverage report are in [`evidence/`](evidence/README.md).
 
 **Reentrancy:** the contracts hold and send no ETH or tokens, so there is no external call that hands
 control to an attacker. Calls between FlightProof contracts are `view` calls. State is updated before

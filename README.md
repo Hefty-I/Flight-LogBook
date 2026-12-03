@@ -16,7 +16,7 @@ cross-check and gives every country the same tamper-evident record.
 contracts/   Solidity + Hardhat: contracts, tests (66), deploy/seed/status scripts
 oracle/      Node.js service: OpenSky client, flight matcher, evidence + IPFS, tests (14)
 shared/      Deployed addresses, ABIs and the demo scenario (used by oracle and frontend)
-docs/        Architecture, data map, threat model and gas notes for the report
+docs/        Report, architecture, threat model, gas sheet, test evidence and screenshots
 frontend/    React + ethers.js + MetaMask: one page per role, plus a public "verify a pilot" page
 ```
 
@@ -103,6 +103,7 @@ Open http://localhost:5173. Without MetaMask the site is read-only; "Verify a pi
 | IPFS via Pinata | ⚠️ written, unit-tested with a fake server, not yet run against Pinata |
 | Demo data | ⚠️ synthetic sample; record a real flight before the final demo |
 | Gas study | ✅ baseline vs optimized measured side by side: [docs/GAS_RESULTS.md](docs/GAS_RESULTS.md) (`npm run gas:compare`) |
+| Test evidence | ✅ saved test runs, coverage (97% statements, 98% lines) and website screenshots: [docs/evidence/](docs/evidence/README.md) |
 | Website | ✅ student, instructor, school and authority pages + public verify page with evidence check; tested in a browser with a test wallet (check with real MetaMask before the demo) |
 | Sepolia deployment | ⏳ to do (`npm run deploy:sepolia` after filling `contracts/.env`) |
 
